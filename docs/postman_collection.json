@@ -1,0 +1,378 @@
+{
+  "info": {
+    "name": "Modular Intelligence Orchestrator",
+    "description": "API collection for testing the Modular Intelligence Orchestrator",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "moduleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "eventId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Status",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "System Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module Management",
+      "item": [
+        {
+          "name": "Register Module",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.module && response.module.id) {",
+                  "    pm.collectionVariables.set('moduleId', response.module.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TestModule\",\n  \"description\": \"A test module for demonstration\",\n  \"capabilities\": [\"testing\", \"demo\", \"example\"],\n  \"metadata\": {\n    \"version\": \"1.0.0\",\n    \"environment\": \"development\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/modules/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "modules", "register"]
+            }
+          }
+        },
+        {
+          "name": "Get All Modules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/modules",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "modules"]
+            }
+          }
+        },
+        {
+          "name": "Get Module by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/modules/{{moduleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "modules", "{{moduleId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Modules by Capability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/modules/capability/testing",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "modules", "capability", "testing"]
+            }
+          }
+        },
+        {
+          "name": "Search Modules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/modules/search/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "modules", "search", "test"]
+            }
+          }
+        },
+        {
+          "name": "Subscribe to Events",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventTypes\": [\"task.created\", \"message.received\", \"task.completed\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/modules/{{moduleId}}/subscribe",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "modules", "{{moduleId}}", "subscribe"]
+            }
+          }
+        },
+        {
+          "name": "Get Module Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/modules/{{moduleId}}/subscriptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "modules", "{{moduleId}}", "subscriptions"]
+            }
+          }
+        },
+        {
+          "name": "Send Heartbeat",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/modules/{{moduleId}}/heartbeat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "modules", "{{moduleId}}", "heartbeat"]
+            }
+          }
+        },
+        {
+          "name": "Unregister Module",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/modules/{{moduleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "modules", "{{moduleId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event Management",
+      "item": [
+        {
+          "name": "Publish Task Created Event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.event && response.event.id) {",
+                  "    pm.collectionVariables.set('eventId', response.event.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceModuleId\": \"{{moduleId}}\",\n  \"eventType\": \"task.created\",\n  \"payload\": {\n    \"title\": \"Implement new feature\",\n    \"description\": \"Add user authentication to the system\",\n    \"priority\": \"high\",\n    \"assignee\": \"developer@example.com\"\n  },\n  \"priority\": \"high\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/publish",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "publish"]
+            }
+          }
+        },
+        {
+          "name": "Publish Message Received Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceModuleId\": \"{{moduleId}}\",\n  \"eventType\": \"message.received\",\n  \"payload\": {\n    \"from\": \"user@example.com\",\n    \"content\": \"Can you help me with the authentication feature?\",\n    \"channel\": \"support\"\n  },\n  \"priority\": \"medium\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/publish",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "publish"]
+            }
+          }
+        },
+        {
+          "name": "Publish Task Completed Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceModuleId\": \"{{moduleId}}\",\n  \"eventType\": \"task.completed\",\n  \"payload\": {\n    \"taskId\": \"task-123\",\n    \"outcome\": \"Successfully implemented authentication with JWT\",\n    \"completedBy\": \"developer@example.com\",\n    \"duration\": \"4 hours\"\n  },\n  \"priority\": \"high\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/publish",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "publish"]
+            }
+          }
+        },
+        {
+          "name": "Publish Targeted Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceModuleId\": \"{{moduleId}}\",\n  \"eventType\": \"message.sent\",\n  \"targetModuleId\": \"target-module-id-here\",\n  \"payload\": {\n    \"content\": \"Hello from TestModule!\",\n    \"priority\": \"urgent\"\n  },\n  \"priority\": \"high\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/publish",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "publish"]
+            }
+          }
+        },
+        {
+          "name": "Get Event History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/history?limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "history"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "history"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Insights",
+      "item": [
+        {
+          "name": "Get AI Response for Event",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}/ai-response",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "{{eventId}}", "ai-response"]
+            }
+          }
+        },
+        {
+          "name": "Get AI Insight History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insights/history?limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "insights", "history"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Insights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/insights/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "insights", "history"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

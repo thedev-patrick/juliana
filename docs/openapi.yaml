@@ -1,0 +1,668 @@
+openapi: 3.0.0
+info:
+  title: Modular Intelligence Orchestrator API
+  version: 1.0.0
+  description: |
+    Lightweight backend service demonstrating modular intelligence orchestration.
+
+    This API enables:
+    - Module registration and lifecycle management
+    - Event-driven inter-module communication
+    - AI-powered insights and responses
+    - Real-time system monitoring and analytics
+
+  contact:
+    name: API Support
+    email: support@example.com
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+tags:
+  - name: Health
+    description: Health check and system status endpoints
+  - name: Modules
+    description: Module registration and management
+  - name: Events
+    description: Event publishing and history
+  - name: Insights
+    description: AI-generated insights and analytics
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Check if the service is running
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  timestamp:
+                    type: string
+                    format: date-time
+                  uptime:
+                    type: number
+                    description: Server uptime in seconds
+
+  /api/status:
+    get:
+      tags:
+        - Health
+      summary: Get system status
+      description: Retrieve detailed system status including modules and event bus metrics
+      responses:
+        '200':
+          description: System status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatus'
+
+  /api/modules/register:
+    post:
+      tags:
+        - Modules
+      summary: Register a new module
+      description: Register a module with the core intelligence service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModuleRegistration'
+      responses:
+        '201':
+          description: Module registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  module:
+                    $ref: '#/components/schemas/Module'
+        '400':
+          description: Invalid registration data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/modules:
+    get:
+      tags:
+        - Modules
+      summary: Get all modules
+      description: Retrieve list of all registered modules
+      responses:
+        '200':
+          description: Modules retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  modules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Module'
+
+  /api/modules/{moduleId}:
+    get:
+      tags:
+        - Modules
+      summary: Get module by ID
+      description: Retrieve a specific module by its ID
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      responses:
+        '200':
+          description: Module retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
+        '404':
+          description: Module not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Modules
+      summary: Unregister a module
+      description: Remove a module from the registry
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      responses:
+        '200':
+          description: Module unregistered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '404':
+          description: Module not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/modules/capability/{capability}:
+    get:
+      tags:
+        - Modules
+      summary: Get modules by capability
+      description: Retrieve all modules that have a specific capability
+      parameters:
+        - name: capability
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The capability to filter by
+      responses:
+        '200':
+          description: Modules retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  capability:
+                    type: string
+                  count:
+                    type: integer
+                  modules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Module'
+
+  /api/modules/search/{query}:
+    get:
+      tags:
+        - Modules
+      summary: Search modules
+      description: Search modules by name or description
+      parameters:
+        - name: query
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Search query
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  query:
+                    type: string
+                  count:
+                    type: integer
+                  modules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Module'
+
+  /api/modules/{moduleId}/subscribe:
+    post:
+      tags:
+        - Modules
+      summary: Subscribe module to events
+      description: Subscribe a module to one or more event types
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                eventTypes:
+                  type: array
+                  items:
+                    type: string
+                  example: ["task.created", "message.received"]
+      responses:
+        '200':
+          description: Subscription successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  eventTypes:
+                    type: array
+                    items:
+                      type: string
+        '404':
+          description: Module not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/modules/{moduleId}/subscriptions:
+    get:
+      tags:
+        - Modules
+      summary: Get module subscriptions
+      description: Retrieve all event types a module is subscribed to
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      responses:
+        '200':
+          description: Subscriptions retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  moduleId:
+                    type: string
+                  subscriptions:
+                    type: array
+                    items:
+                      type: string
+        '404':
+          description: Module not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/modules/{moduleId}/heartbeat:
+    post:
+      tags:
+        - Modules
+      summary: Send module heartbeat
+      description: Update module's last heartbeat timestamp
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      responses:
+        '200':
+          description: Heartbeat received
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  timestamp:
+                    type: string
+                    format: date-time
+        '404':
+          description: Module not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/events/publish:
+    post:
+      tags:
+        - Events
+      summary: Publish an event
+      description: Publish an event to the event bus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventPublish'
+      responses:
+        '201':
+          description: Event published successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  event:
+                    $ref: '#/components/schemas/Event'
+        '400':
+          description: Invalid event data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/events/history:
+    get:
+      tags:
+        - Events
+      summary: Get event history
+      description: Retrieve historical events
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+          description: Maximum number of events to return
+      responses:
+        '200':
+          description: Event history retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  events:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Event'
+
+  /api/events/{eventId}/ai-response:
+    post:
+      tags:
+        - Events
+      summary: Get AI response for event
+      description: Generate AI-powered insight and response for a specific event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Event ID
+      responses:
+        '200':
+          description: AI response generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+        '404':
+          description: Event not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/insights/history:
+    get:
+      tags:
+        - Insights
+      summary: Get AI insight history
+      description: Retrieve historical AI-generated insights
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+          description: Maximum number of insights to return
+      responses:
+        '200':
+          description: Insights retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  insights:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AIInsight'
+
+components:
+  parameters:
+    ModuleId:
+      name: moduleId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Unique module identifier
+
+  schemas:
+    ModuleRegistration:
+      type: object
+      required:
+        - name
+        - description
+        - capabilities
+      properties:
+        name:
+          type: string
+          description: Module name
+          example: TaskManagerModule
+        description:
+          type: string
+          description: Module description
+          example: Manages task creation, updates, and completion
+        capabilities:
+          type: array
+          items:
+            type: string
+          description: List of module capabilities
+          example: ["task-management", "task-tracking"]
+        metadata:
+          type: object
+          description: Additional metadata
+          additionalProperties: true
+
+    Module:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique module identifier
+        name:
+          type: string
+          description: Module name
+        description:
+          type: string
+          description: Module description
+        capabilities:
+          type: array
+          items:
+            type: string
+          description: Module capabilities
+        status:
+          type: string
+          enum: [active, inactive, error]
+          description: Module status
+        registeredAt:
+          type: string
+          format: date-time
+          description: Registration timestamp
+        lastHeartbeat:
+          type: string
+          format: date-time
+          description: Last heartbeat timestamp
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Additional metadata
+
+    EventPublish:
+      type: object
+      required:
+        - sourceModuleId
+        - eventType
+        - payload
+      properties:
+        sourceModuleId:
+          type: string
+          description: ID of the module publishing the event
+        eventType:
+          type: string
+          description: Type of event
+          example: task.created
+        payload:
+          type: object
+          description: Event payload
+          additionalProperties: true
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+          default: medium
+          description: Event priority
+        targetModuleId:
+          type: string
+          description: Optional target module for direct communication
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique event identifier
+        type:
+          type: string
+          description: Event type
+        sourceModuleId:
+          type: string
+          description: Source module ID
+        targetModuleId:
+          type: string
+          description: Target module ID (optional)
+        payload:
+          type: object
+          additionalProperties: true
+          description: Event payload
+        timestamp:
+          type: string
+          format: date-time
+          description: Event timestamp
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+          description: Event priority
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+          description: Event processing status
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Event metadata
+
+    EventResponse:
+      type: object
+      properties:
+        eventId:
+          type: string
+          description: Original event ID
+        responseId:
+          type: string
+          description: Response ID
+        sourceModuleId:
+          type: string
+          description: Responding module ID
+        payload:
+          type: object
+          additionalProperties: true
+          description: Response payload
+        timestamp:
+          type: string
+          format: date-time
+          description: Response timestamp
+        processingTime:
+          type: number
+          description: Processing time in milliseconds
+
+    AIInsight:
+      type: object
+      properties:
+        eventId:
+          type: string
+          description: Related event ID
+        insightType:
+          type: string
+          enum: [analysis, recommendation, prediction, summary]
+          description: Type of insight
+        content:
+          type: string
+          description: Insight content
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Confidence score
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Additional metadata
+
+    SystemStatus:
+      type: object
+      properties:
+        modules:
+          type: object
+          properties:
+            total:
+              type: integer
+            active:
+              type: integer
+            inactive:
+              type: integer
+            error:
+              type: integer
+        eventBus:
+          type: object
+          properties:
+            queueLength:
+              type: integer
+            subscriberCount:
+              type: integer
+            historySize:
+              type: integer
+        uptime:
+          type: number
+          description: Server uptime in seconds
+        timestamp:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error type
+        message:
+          type: string
+          description: Error message
+        timestamp:
+          type: string
+          format: date-time
