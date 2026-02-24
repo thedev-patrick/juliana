@@ -165,7 +165,7 @@ async function runDemo() {
 async function checkServer(): Promise<boolean> {
   try {
     const axios = require('axios');
-    await axios.get(`${BASE_URL}/health`);
+    await axios.get(`${BASE_URL}/api/health`);
     return true;
   } catch (error) {
     return false;
